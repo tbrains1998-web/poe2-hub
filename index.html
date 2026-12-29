@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE2 Hub</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1d2026;--line:#343943;--ink:#e9e6df;--dim:#a9adb6;--acc:#e0b25c;
+  --fire:#f0906a;--cold:#7fb8ec;--lightning:#ecd766;--chaos:#d58be0;--physical:#d3cdc0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:0 14px 28px}
+p{margin:0;color:var(--dim)}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);padding:2px 9px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1508;font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
+input{accent-color:var(--acc);margin:0}
+label{white-space:nowrap}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;margin-right:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;padding:8px 12px 7px;font-size:15px}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+input[type=search]{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 9px;width:270px;max-width:100%}
+input[type=range]{width:110px;vertical-align:middle}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 0}
+.set{display:flex;align-items:center;gap:7px;border:0;margin:0;padding:0;min-width:0}
+.lab{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap}
+.chips button{margin-left:-1px}.chips button:first-child{margin-left:0;border-radius:4px 0 0 4px}.chips button:last-child{border-radius:0 4px 4px 0}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}.checks input{vertical-align:-2px}
+output{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sum{display:flex;flex-wrap:wrap;gap:2px 16px;padding-bottom:4px}
+summary{cursor:pointer;color:var(--dim)}details p{max-width:95ch;padding:4px 0 8px}details[open]{flex-basis:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:3px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;z-index:2;background:var(--panel);padding:0;white-space:nowrap}
+th button{border:0;padding:4px 7px;color:var(--dim)}
+th[aria-sort] button{color:var(--acc);font-weight:600}
+tbody tr:hover{background:var(--panel)}
+td:nth-child(n+2):nth-child(-n+8){width:1%}td:last-child{min-width:190px}td:nth-child(7){min-width:112px}td:nth-child(7)>small,.more{white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+small{color:var(--dim);font-size:12px}
+td>small{display:block}.sub{color:var(--dim);font-size:12px}td.n>small,.more{display:inline;margin-left:5px}
+.s1,.s2{color:#f08a7a}.s4,.s5{color:#8fd694}
+.fire{color:var(--fire)}.cold{color:var(--cold)}.lightning{color:var(--lightning)}.chaos{color:var(--chaos)}.physical{color:var(--physical)}
+.warn{margin:8px 0;padding:5px 10px;border:1px solid var(--acc);border-radius:4px;color:var(--ink)}
+h2{font-size:17px;margin:14px 0 0}h3{font-size:14px;margin:8px 0 1px;color:var(--dim)}
+#notes ul{list-style:none;margin:0;padding:0;max-width:110ch}#notes li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:2px 0}
+.tag{display:block;font-size:12px;font-weight:600;line-height:19px}
+.spectre{color:#7fd0c4}.beast{color:#e3a15f}.companion{color:#a9c46c}.minion{color:#b9a2ec}
+#topics button{display:flex;gap:5px}
+.links{list-style:none;padding:4px 0;margin:0;max-width:560px}.links li{padding:6px 0;border-bottom:1px solid var(--line)}.links a{font-size:15px}.links small{margin-left:8px}
+@media(max-width:960px){.wrap{overflow-x:auto}th{position:static}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="tabs" role="tablist" id="tabs"></div>
+  <input id="q" type="search" placeholder="Name, place, weapon or skill" aria-label="Name, place, weapon or skill"></div>
+<p class="warn" id="old" hidden></p>
+<section id="list">
+<div class="filters">
+  <div class="set" role="group" aria-label="Speed at least"><span class="lab">Speed at least</span><div class="chips" id="speed"></div></div>
+  <div class="set" role="group" aria-label="Fights as"><span class="lab">Fights as</span><div class="chips" id="style"></div></div>
+  <div class="set" role="group" aria-label="Damage type"><span class="lab">Damage</span><div class="chips" id="dmg"></div></div>
+  <div class="set"><label class="lab" for="cost">Spirit at most</label><input id="cost" type="range" step="0.1"><output id="costv" for="cost"></output></div>
+  <div class="checks"><label><input id="placed" type="checkbox" checked> Known place only</label>
+    <label class="b"><input id="boss" type="checkbox" checked> Bosses (Spirit Walker only)</label></div>
+</div>
+<div class="sum"><p id="count" role="status"></p>
+<details><summary>About this list</summary><p id="src"></p><p>Speed is walking speed from the game files. Two numbers mean the monster has a slow and a fast way of moving; the filter uses the fastest. Leaps and dashes are not counted. Some names cover several monsters (there are four kinds of Vaal Guard): the line under the name shows the weapon and the skills the game has a name for. "+ projectile" means the game does not call it ranged, but it has a skill that fires something. Spirit is the base cost, before your supports and passives. Spectre Spirit is worked out with the formula players tested after patch 1.0.0, because the game files do not hold the final number. A dash means the game files do not say. Damage, life and attack time compare monsters with each other; they are not your real DPS. Attack is the time one attack takes.</p></details></div>
+<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="patch" hidden>
+  <div class="filters"><div class="set" role="group" aria-label="Show notes about"><span class="lab">Show notes about</span><div class="chips" id="topics"></div></div>
+    <div class="checks"><label><input id="all" type="checkbox"> All other notes too</label></div></div>
+  <div id="notes"></div>
+</section>
+<section id="links" hidden><ul class="links">
+  <li><a href="steam://rungameid/2694490">Start Path of Exile 2</a></li>
+  <li><a href="https://app.solvedexile.com/" target="_blank" rel="noopener">Solved Exile</a></li>
+  <li><a href="https://www.pathofexile.com/trade2/search/poe2" target="_blank" rel="noopener">Official trade site</a></li>
+  <li><a href="https://poe2db.tw/us/" target="_blank" rel="noopener">poe2db</a></li>
+  <li><a href="https://poe2spectrewiki.com/all-spectres-cost-type-and-locations/" target="_blank" rel="noopener">Spectre Wiki</a><small>Has videos of the spectres</small></li>
+</ul></section>
+</main>
+<script src="monsters.js"></script>
+<script>if(!window.MONSTERS)document.querySelector("main").textContent="The monster list is missing. Start the hub with start.bat and it makes a new one."</script>
+<script>
+const $=id=>document.getElementById(id), cap=t=>t[0].toUpperCase()+t.slice(1);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const DAMAGE=['physical','fire','cold','lightning','chaos'], STYLES=['melee','ranged','caster'];
+const SPEEDS=['Any','Very slow','Slow','Medium','Fast','Very fast'];
+// Limits come from the game's own movement tags.
+const group=v=>v>=49?5:v>=38?4:v>=29?3:v>=21?2:1;
+for(const s of [...MONSTERS.spectres,...MONSTERS.beasts]){s.top=s.rank=Math.max(...s.v);s.sg=group(s.top)}
+const same={};for(const t of ['spectres','beasts'])for(const s of MONSTERS[t])same[t+s.n]=(same[t+s.n]||0)+1;
+const COLS=[['n','Name'],['rank','Speed'],['d','Damage'],['t','Attack'],['l','Life'],['cost','Spirit'],['s','Fights as'],['e','Type'],['w','Where']];
+const TABS=[['spectres','Spectres'],['beasts','Beasts'],['patch','Patch notes'],['links','Links']];
+let tab='spectres',speed=4,sort='d',dir=-1;
+const picked={s:new Set(),e:new Set()}, limit={};
+const price=s=>tab==='beasts'?s.b:s.c;
+
+function chips(box,items,isOn,click){
+  items.forEach((t,i)=>{const b=el('button',cap(t));b.type='button';b.setAttribute('aria-pressed',isOn(t,i));
+    b.onclick=()=>{click(t,i);[...box.children].forEach((c,j)=>c.setAttribute('aria-pressed',isOn(items[j],j)));draw()};box.append(b)});
+}
+const toggle=set=>t=>set.has(t)?set.delete(t):set.add(t);
+chips($('speed'),SPEEDS,(t,i)=>i===speed,(t,i)=>speed=i);
+chips($('style'),STYLES,t=>picked.s.has(t),toggle(picked.s));
+chips($('dmg'),DAMAGE,t=>picked.e.has(t),toggle(picked.e));
+for(const [k,label] of COLS){
+  const th=el('th'),b=el('button',label);th.scope='col';th.dataset.k=k;b.type='button';
+  b.onclick=()=>{dir=sort===k?-dir:(['rank','d','l'].includes(k)?-1:1);sort=k;draw()};th.append(b);$('head').append(th);
+}
+for(const [id,label] of TABS){const b=el('button',label);b.type='button';b.role='tab';b.dataset.t=id;b.onclick=()=>show(id);$('tabs').append(b)}
+$('cost').oninput=()=>{limit[tab]=+$('cost').value;draw()};
+$('q').oninput=$('placed').onchange=$('boss').onchange=()=>draw();
+$('all').onchange=()=>notes();
+
+function show(id){
+  tab=id;const isList=id==='spectres'||id==='beasts';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  $('list').hidden=!isList;$('q').hidden=!isList;$('patch').hidden=id!=='patch';$('links').hidden=id!=='links';
+  if(!isList)return;
+  document.querySelectorAll('.b').forEach(e=>e.hidden=id!=='beasts');
+  const c=$('cost'),v=MONSTERS[id].map(price);c.min=Math.floor(Math.min(...v));c.max=Math.ceil(Math.max(...v));c.value=limit[id]??c.max;
+  $('src').textContent=id==='beasts'?MONSTERS.beasts.length+' beasts for Tame Beast, read from your own game files. In the game you tame a Rare one. Spirit is a share of your total Spirit.':MONSTERS.spectres.length+' monsters you can bind as a spectre, read from your own game files. No bosses: those can only be tamed, see Beasts.';
+  $('src').textContent+=' Game update of '+MONSTERS.date+', Steam build '+MONSTERS.build+'.';
+  draw();
+}
+function draw(){
+  const isB=tab==='beasts',q=$('q').value.trim().toLowerCase(),max=+$('cost').value;$('costv').textContent=max+(isB?'%':'');
+  const base=MONSTERS[tab].filter(s=>price(s)<=max&&(!$('placed').checked||s.w.length)&&(!q||(s.n+' '+(s.a||[]).join(' ')+' '+s.k+' '+s.w.join(' ')+' '+s.x.join(' ')).toLowerCase().includes(q))
+    &&(!isB||$('boss').checked||!s.boss));
+  const has=(set,l)=>!set.size||[...set].some(t=>l.includes(t));
+  const quick=base.filter(s=>s.sg>=speed),rows=quick.filter(s=>has(picked.s,s.s)&&has(picked.e,s.e));
+  const noType=quick.filter(s=>(picked.s.size&&!s.s.length)||(picked.e.size&&!s.e.length)).length;
+  const val=s=>sort==='cost'?price(s):sort==='t'?s.t||99:Array.isArray(s[sort])?s[sort].join():s[sort];
+  rows.sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==='string'?x.localeCompare(y):x-y)*dir||b.rank-a.rank||a.n.localeCompare(b.n)});
+  document.querySelectorAll('#head th').forEach(th=>th.dataset.k===sort?th.setAttribute('aria-sort',dir>0?'ascending':'descending'):th.removeAttribute('aria-sort'));
+  $('count').textContent=rows.length+' match'+(rows.length===1?'':'es')+(noType?'. '+noType+' hidden: no style or damage type listed':'')+'.';
+  $('rows').replaceChildren(...rows.map(s=>{
+    const tr=el('tr'),n=el('td'),a=el('a',s.n),sp=el('td',s.top+' '+SPEEDS[s.sg],'n s'+s.sg),w=el('td',s.w.slice(0,2).join(', ')||'–'),many=same[tab+s.n];
+    a.href='https://poe2db.tw'+s.h;a.target='_blank';a.rel='noopener';a.title=s.k;n.append(a);
+    if(many>1)n.append(el('small','1 of '+many,'more'));
+    const line=[s.x.join(', ')||(many>1?s.k:''),s.a.length?'from '+s.a.join(', '):'',s.boss?"boss, Spirit Walker only":''].filter(Boolean).join('; ');
+    if(line)n.append(el('small',line));
+    if(s.note)n.append(el('small','Not sure: '+s.note));
+    if(!s.wiki)n.append(el('small','In the game files, not on the Spectre Wiki'));
+    if(s.v.length>1)sp.append(el('small','or '+Math.min(...s.v)));
+    if(s.still)sp.append(el('div','often stands still','sub'));
+    if(s.w.length>2){const m=el('small','+'+(s.w.length-2)+' more','more');m.title=s.w.slice(2).join(', ');w.append(m)}
+    const st=el('td',s.s.map(cap).join(', ')||'–');if(s.p&&!s.s.includes('ranged'))st.append(el('small','+ projectile'));
+    const dm=el('td',s.e.length?null:'–');s.e.forEach((t,i)=>dm.append(i?', ':'',el('span',cap(t),t)));
+    tr.append(n,sp,el('td',s.d+'%','n'),el('td',s.t?s.t+' s':'–','n'),el('td',s.l+'%','n'),el('td',price(s)+(isB?'%':''),'n'),st,dm,w);
+    return tr;
+  }));
+}
+
+// Patch notes: patches.js is refreshed by hub.ps1 every time the shortcut is used.
+const TOPICS={spectre:['Spectres',/spectre/i],beast:['Beasts',/(?<!belly of the )\bbeasts?\b|\btamed?\b|(?<!the )\btaming\b|spirit walker/i],companion:['Companions',/companion/i],minion:['Minions',/minion|sceptre|\ballies\b/i]};
+const kinds=t=>Object.keys(TOPICS).filter(k=>TOPICS[k][1].test(t)), wanted=new Set(), clean=t=>t.replace(/\s+/g,' ').trim();
+const own=e=>{const c=e.cloneNode(true);c.querySelectorAll('ul,ol').forEach(x=>x.remove());return clean(c.textContent)};
+for(const k in TOPICS){const b=el('button',TOPICS[k][0]);b.type='button';b.id='t-'+k;b.setAttribute('aria-pressed',false);b.append(el('span'));
+  b.onclick=()=>{toggle(wanted)(k);b.setAttribute('aria-pressed',wanted.has(k));notes()};$('topics').append(b)}
+function notes(){
+  const box=$('notes'),total={};box.replaceChildren();
+  if(!window.PATCHES||!PATCHES.length){box.append(el('p','No patch notes yet. Open the hub with its desktop shortcut while online.'));return}
+  box.append(el('p','From poe2db, last checked '+PATCHES_DATE+'.'));
+  for(const p of PATCHES){
+    box.append(el('h2','Version '+p.version));
+    const doc=new DOMParser().parseFromString(p.html,'text/html');let head='',ul=null,n=0;
+    doc.querySelectorAll('h1,h2,h3,h4,li').forEach(e=>{
+      if(e.tagName!=='LI'){head=e.textContent.trim();ul=null;return}
+      const t=own(e);if(!t)return;
+      let about=head+' '+t;for(let u=e.parentElement.closest('li');u;u=u.parentElement.closest('li'))about+=' '+own(u);
+      const is=kinds(about);is.forEach(k=>total[k]=(total[k]||0)+1);
+      if(!$('all').checked&&!is.some(k=>!wanted.size||wanted.has(k)))return;
+      if(!ul){if(head)box.append(el('h3',head));ul=el('ul');box.append(ul)}
+      const li=el('li'),tags=el('span');is.forEach(k=>tags.append(el('span',TOPICS[k][0],'tag '+k)));li.append(tags,el('span',t));ul.append(li);n++;
+    });
+    if(!n)box.append(el('p','Nothing about them in this patch.'));
+  }
+  for(const k in TOPICS)$('t-'+k).lastChild.textContent=total[k]||0;
+}
+// hub.ps1 writes patches.js and status.js a few seconds after the page opens, so look for them again for a while.
+function load(file,then){const s=document.createElement('script');s.src=file+'?'+Date.now();s.onload=()=>{s.remove();then()};s.onerror=()=>s.remove();document.head.append(s)}
+let seen;function check(){
+  load('patches.js',()=>{if(window.PATCHES_DATE!==seen){seen=PATCHES_DATE;notes()}});
+  load('status.js',()=>{
+    if(STATUS.made&&STATUS.made!==MONSTERS.made&&sessionStorage.reloaded!==STATUS.made){sessionStorage.reloaded=STATUS.made;location.reload();return}
+    $('old').hidden=!STATUS.error;$('old').textContent='The monster lists are still from the game update of '+MONSTERS.date+': '+STATUS.error+'.';
+  });
+}
+notes();check();let tries=0;const timer=setInterval(()=>{check();if(++tries>=100)clearInterval(timer)},3000);
+show('spectres');
+</script>
+</body>
+</html>

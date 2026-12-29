@@ -1,0 +1,11 @@
+# Made or refreshed on your own PC each time the hub opens
+/monsters.js
+/patches.js
+/status.js
+/update/sites.json
+/update/schema.json
+/update/log.txt
+*.new
+__pycache__/
+# Never share the unpacker file: it belongs to the game it came with
+*.dll
