@@ -190,7 +190,7 @@ def odd(new,old):
 def make_lists(old):
     """Use the saved table layout. When it does not fit the new game files, get the newest one. A layout from the last two weeks
     is checked against the newest one each day first, because the first version after a new league can still have mistakes."""
-    saved=os.path.join(HERE,'schema.json'); X=first_good([os.path.join(HERE,'sites.json'),os.path.join(HERE,'seed','sites.json')],json.loads); due=time.time()-X.get('checked',0)>=86400
+    saved=os.path.join(HERE,'schema.json'); X=first_good([os.path.join(HERE,'sites.json'),os.path.join(HERE,'seed','sites.json')],json.loads); X['checked']=0 if '--now' in sys.argv else X.get('checked',0); due=time.time()-X.get('checked',0)>=86400
     refresh_sites(X); I=Index(); order=['saved','newest']
     if due and os.path.exists(saved) and time.time()-X.get('layout',0)<14*86400: order.reverse()
     try: have=read('schema.json')

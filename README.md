@@ -22,6 +22,9 @@ Every start does this in the background, in a few seconds:
 2. Once a day, checks the Spectre Wiki and poe2db for extra names and places.
 3. Gets the newest patch notes from poe2db.
 
+The **Update** button at the top does all three right away, also the once-a-day check. For that button a small hidden helper keeps running
+until you close the hub. Only your own PC can reach it.
+
 The open page shows the new data by itself. If a new league changes how the game files are laid out, the hub gets the newest
 [table layout](https://github.com/poe-tool-dev/dat-schema). If that one is not ready yet, the last good list stays, the page says why, and
 the hub tries again at the next start. The same happens when the new numbers make no sense next to the old ones. Details are in `update/log.txt`.

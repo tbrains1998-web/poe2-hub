@@ -2,6 +2,7 @@
 /monsters.js
 /patches.js
 /status.js
+/local.js
 /update/sites.json
 /update/schema.json
 /update/log.txt

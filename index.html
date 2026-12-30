@@ -48,6 +48,7 @@ td>small{display:block}.sub{color:var(--dim);font-size:12px}td.n>small,.more{dis
 .s1,.s2{color:#f08a7a}.s4,.s5{color:#8fd694}
 .fire{color:var(--fire)}.cold{color:var(--cold)}.lightning{color:var(--lightning)}.chaos{color:var(--chaos)}.physical{color:var(--physical)}
 .warn{margin:8px 0;padding:5px 10px;border:1px solid var(--acc);border-radius:4px;color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}#update{border-radius:4px}#told:not(:empty){padding:6px 0 0}
 h2{font-size:17px;margin:14px 0 0}h3{font-size:14px;margin:8px 0 1px;color:var(--dim)}
 #notes ul{list-style:none;margin:0;padding:0;max-width:110ch}#notes li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:2px 0}
 .tag{display:block;font-size:12px;font-weight:600;line-height:19px}
@@ -60,7 +61,9 @@ h2{font-size:17px;margin:14px 0 0}h3{font-size:14px;margin:8px 0 1px;color:var(-
 <body>
 <main>
 <div class="top"><div class="tabs" role="tablist" id="tabs"></div>
-  <input id="q" type="search" placeholder="Name, place, weapon or skill" aria-label="Name, place, weapon or skill"></div>
+  <input id="q" type="search" placeholder="Name, place, weapon or skill" aria-label="Name, place, weapon or skill">
+  <button id="update" type="button" title="Read the game files, poe2db and the Spectre Wiki again">Update</button></div>
+<p id="told" role="status"></p>
 <p class="warn" id="old" hidden></p>
 <section id="list">
 <div class="filters">
@@ -197,7 +200,19 @@ let seen;function check(){
     $('old').hidden=!STATUS.error;$('old').textContent='The monster lists are still from the game update of '+MONSTERS.date+': '+STATUS.error+'.';
   });
 }
-notes();check();let tries=0;const timer=setInterval(()=>{check();if(++tries>=100)clearInterval(timer)},3000);
+// The Update button. hub.ps1 does the work and answers with the names of the sites it could not read.
+const tell=t=>$('told').textContent=t;
+$('update').onclick=()=>{
+  const done=t=>{$('update').disabled=false;tell(t)},gone=()=>done('The updater is not running. Close this window and open the hub again: that updates it too.');
+  $('update').disabled=true;tell('Reading the game files and poe2db…');
+  const s=document.createElement('script');s.src='local.js?'+Date.now();s.onerror=gone;document.head.append(s);
+  s.onload=()=>fetch(LOCAL).then(r=>r.ok?r.text():Promise.reject()).then(kept=>{
+    const t='Checked at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.'+(kept?' Could not read: '+kept+'. The saved copy is still used for that.':'');
+    sessionStorage.told=t;done(t);check();setTimeout(()=>delete sessionStorage.told,5000);
+  }).catch(gone);
+};
+if(sessionStorage.told){tell(sessionStorage.told);delete sessionStorage.told}
+notes();check();let tries=0;const timer=setInterval(()=>{if(!$('update').disabled)check();if(++tries>=100)clearInterval(timer)},3000);
 show('spectres');
 </script>
 </body>

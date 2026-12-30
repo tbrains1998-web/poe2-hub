@@ -104,4 +104,7 @@ class Auto(unittest.TestCase):
         for answer in (dict(side_effect=OSError('down')),dict(side_effect=None,return_value='<html>new look</html>'),dict(side_effect=None,return_value='<tr></tr>'+''.join(f'<tr><td>{i}</td><td>x</td></tr>' for i in range(800)))):
             X=s.sites(checked=0); s.fetch.configure_mock(**answer); s.assertEqual(update.main(),''); s.same()
             Y=json.load(open(os.path.join(s.here,'sites.json'),encoding='utf8')); s.assertEqual([X[k] for k in('spectres','beasts','bosses')],[Y[k] for k in('spectres','beasts','bosses')])
+    def test_button_checks_the_sites_at_once(s):
+        s.fetch.reset_mock(); update.main(); s.fetch.assert_not_called()
+        s.patch(update.sys,'argv',['update.py','--now']); s.assertEqual(update.main(),''); s.assertGreaterEqual(s.fetch.call_count,3); s.same()
 if __name__=='__main__': unittest.main(warnings='ignore')
